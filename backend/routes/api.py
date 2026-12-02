@@ -37,6 +37,7 @@ from backend.service import (
     review_monitor,
     admissions,
     recommendations,
+    program_applications,
 )
 
 router = APIRouter(prefix="/api")
@@ -638,4 +639,17 @@ def download_recommendation_letter(
             "Content-Disposition": f'attachment; filename="{filename}"',
             "Cache-Control": "no-store",
         },
+    )
+# SRS 9.2.6 / 9.2.7: Applications for one program, optionally filtered
+
+
+@router.get("/programs/{program_id}/applications")
+def list_program_applications(
+    program_id: int,
+    request: Request,
+    actor=Depends(current_user),
+):
+    """Any other query parameter is an equality filter, e.g. ?campus=main&status=Submitted."""
+    return program_applications.list_program_applications(
+        program_id, actor, dict(request.query_params)
     )
