@@ -45,6 +45,8 @@ async def protect_private_routes(request: Request, call_next):
     if method == "POST" and path in {
         "/api/login",
         "/api/users",
+        # References authenticate with their emailed login name and code.
+        "/api/recommendations",
     }:
         return await call_next(request)
 
