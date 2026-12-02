@@ -36,6 +36,8 @@ from backend.service import (
     reviewer_actions,
     review_monitor,
     admissions,
+    recommendations,
+    program_applications,
 )
 
 router = APIRouter(prefix="/api")
@@ -583,4 +585,71 @@ def download_official_transcript(
         filename=filename,
         media_type="application/pdf",
         headers={"Cache-Control": "no-store"},
+    )
+
+
+# SRS 9.1.13 / 9.2.8: Letters of recommendation
+
+
+@router.post("/recommendations", status_code=201)
+async def submit_recommendation_letter(
+    login_name: str = Form(...),
+    authorization_code: str = Form(...),
+    submission_method: Literal["typed", "upload"] = Form(...),
+    recommendation_text: str = Form(""),
+    recommendation_file: UploadFile | None = File(None),
+):
+    """Reference submission. Authenticated by the emailed login name and code."""
+    filename, raw = None, None
+    if recommendation_file is not None and recommendation_file.filename:
+        try:
+            raw = await recommendation_file.read(
+                recommendations.MAX_LETTER_BYTES + 1
+            )
+        finally:
+            await recommendation_file.close()
+        filename = recommendation_file.filename
+    return recommendations.submit_letter(
+        login_name, authorization_code, submission_method,
+        recommendation_text, filename, raw,
+    )
+
+
+@router.get("/applications/{application_id}/recommendation-letters")
+def list_recommendation_letters(
+    application_id: int,
+    actor=Depends(current_user),
+):
+    return recommendations.list_letters(application_id, actor)
+
+
+@router.get("/applications/{application_id}/recommendation-letters/{letter_id}/file")
+def download_recommendation_letter(
+    application_id: int,
+    letter_id: int,
+    actor=Depends(current_user),
+):
+    filename, content = recommendations.get_letter_file(
+        application_id, letter_id, actor
+    )
+    return Response(
+        content,
+        media_type="application/octet-stream",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "no-store",
+        },
+    )
+# SRS 9.2.6 / 9.2.7: Applications for one program, optionally filtered
+
+
+@router.get("/programs/{program_id}/applications")
+def list_program_applications(
+    program_id: int,
+    request: Request,
+    actor=Depends(current_user),
+):
+    """Any other query parameter is an equality filter, e.g. ?campus=main&status=Submitted."""
+    return program_applications.list_program_applications(
+        program_id, actor, dict(request.query_params)
     )
