@@ -197,7 +197,6 @@ def save_graduate_college_review(application_id, payload, actor):
             or (payload.notes is not None and
                 payload.notes != review.get("graduate_college_notes", ""))
         )
-        # Compare notes against the original before updating.
         if payload.notes is not None:
             original_review = json.loads(row["data"]).get("review") or {}
             changed_review = changed_review or (
@@ -459,7 +458,6 @@ def request_recommendation(application_id, payload, actor):
             "The applicant must provide a valid reference name and email"
         )
 
-    # Generate unique credentials for the reference.
     login = "ref_" + secrets.token_hex(6)
     code = secrets.token_urlsafe(18)
 

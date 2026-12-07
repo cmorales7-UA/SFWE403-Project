@@ -25,20 +25,6 @@ def get_return_to(request: Request):
     return return_to
 
 
-def get_security_questions(request: Request):
-    """
-    Backend integration point.
-
-    The backend should return the two security questions
-    associated with the authenticated user's account.
-    """
-
-    return {
-        "security_question_1": None,
-        "security_question_2": None,
-    }
-
-
 @router.get(
     "/settings",
     response_class=HTMLResponse,
@@ -80,8 +66,6 @@ async def change_password(request: Request):
         safe="/",
     )
 
-    questions = get_security_questions(request)
-
     return templates.TemplateResponse(
         request=request,
         name="settings/change_password.html",
@@ -90,15 +74,8 @@ async def change_password(request: Request):
             "settings_url": (
                 f"/settings?return_to={encoded_return_to}"
             ),
-            "security_question_1": questions[
-                "security_question_1"
-            ],
-            "security_question_2": questions[
-                "security_question_2"
-            ],
-
-            # Set to True after the backend POST
-            # password-change flow is connected.
+            "security_question_1": None,
+            "security_question_2": None,
             "password_change_enabled": False,
         },
     )

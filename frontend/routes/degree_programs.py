@@ -40,7 +40,6 @@ def _collaboration_context(actor):
 
 
 def _modify_context(actor, degree_id: int | None):
-    # Use existing database-backed program service, not fixtures.
     all_programs = programs.list_programs(actor)
     selected = (
         programs.get_program(degree_id, actor)

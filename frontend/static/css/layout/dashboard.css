@@ -1,5 +1,4 @@
 
-/* This section creates the main dashboard layout. */
 .dashboard-shell {
     position: fixed;
 
@@ -21,13 +20,11 @@
 }
 
 
-/* This keeps a small navigation rail visible when the sidebar is collapsed. */
 .dashboard-shell.sidebar-collapsed {
     grid-template-columns: 56px minmax(0, 1fr);
 }
 
 
-/* This section styles the left navigation panel. */
 .dashboard-sidebar {
     min-width: 0;
     min-height: 0;
@@ -44,7 +41,6 @@
 }
 
 
-/* This section contains the role name and sidebar control. */
 .sidebar-header {
     height: 82px;
 
@@ -74,7 +70,6 @@
 }
 
 
-/* This removes the role text when the sidebar is collapsed. */
 .sidebar-collapsed .sidebar-role-text {
     width: 0;
 
@@ -83,7 +78,6 @@
 }
 
 
-/* This section styles the sidebar collapse button. */
 .sidebar-toggle {
     width: 32px;
     height: 32px;
@@ -123,7 +117,6 @@
 }
 
 
-/* This centers the toggle inside the collapsed navigation rail. */
 .sidebar-collapsed .sidebar-header {
     justify-content: center;
 
@@ -131,7 +124,6 @@
 }
 
 
-/* This section holds the main navigation and Settings control. */
 .sidebar-navigation {
     flex: 1;
 
@@ -144,7 +136,6 @@
 }
 
 
-/* This section contains the main navigation functions. */
 .sidebar-main-navigation {
     flex: 1;
     min-height: 0;
@@ -167,7 +158,6 @@
 }
 
 
-/* This section separates related navigation functions. */
 .sidebar-group {
     margin-top: 28px;
 }
@@ -191,13 +181,11 @@
 }
 
 
-/* This removes group labels when the sidebar is collapsed. */
 .sidebar-collapsed .sidebar-group-label {
     display: none;
 }
 
 
-/* This section styles the main sidebar navigation links. */
 .sidebar-link {
     position: relative;
 
@@ -231,7 +219,6 @@
 }
 
 
-/* This identifies the currently selected dashboard page. */
 .sidebar-link.active {
     background-color: #eef2f7;
     color: var(--ua-blue);
@@ -261,7 +248,6 @@
 }
 
 
-/* This styles expandable menu headings. */
 .sidebar-submenu summary {
     display: flex;
     align-items: center;
@@ -272,13 +258,11 @@
 }
 
 
-/* This removes the browser's default disclosure arrow. */
 .sidebar-submenu summary::-webkit-details-marker {
     display: none;
 }
 
 
-/* This adds a consistent expandable menu arrow. */
 .sidebar-submenu summary::after {
     content: "›";
 
@@ -297,13 +281,11 @@
 }
 
 
-/* This contains the nested navigation links. */
 .sidebar-submenu-content {
     padding: 4px 0 6px 12px;
 }
 
 
-/* This styles links inside expanded navigation groups. */
 .sidebar-sublink {
     padding: 10px 12px;
 
@@ -312,14 +294,12 @@
 }
 
 
-/* This highlights the selected nested page. */
 .sidebar-sublink.active {
     background-color: #eef2f7;
     color: var(--ua-blue);
 }
 
 
-/* This styles unavailable sidebar functions. */
 .sidebar-link-disabled {
     color: #9aa5b3;
 
@@ -336,7 +316,6 @@
 }
 
 
-/* This section styles the Settings control at the bottom of the sidebar. */
 .sidebar-settings {
     display: flex;
     align-items: center;
@@ -381,7 +360,6 @@
 }
 
 
-/* This keeps only the Settings icon visible when the sidebar is collapsed. */
 .sidebar-collapsed .settings-text {
     display: none;
 }
@@ -397,7 +375,6 @@
 }
 
 
-/* This section styles the Sign Out button below Settings. */
 .sidebar-signout-form {
     margin: 0;
     flex-shrink: 0;
@@ -426,7 +403,6 @@
 }
 
 
-/* This keeps the Sign Out icon visible when the sidebar is collapsed. */
 .sidebar-collapsed .sidebar-signout {
     justify-content: center;
 
@@ -435,7 +411,6 @@
 }
 
 
-/* This section controls the main dashboard workspace. */
 .dashboard-main {
     min-width: 0;
     min-height: 0;
@@ -458,7 +433,6 @@
 }
 
 
-/* This section styles the dashboard heading. */
 .dashboard-heading {
     margin-bottom: 30px;
 }
@@ -474,7 +448,6 @@
 }
 
 
-/* This section displays important information at the top of the dashboard. */
 .dashboard-summary {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -520,7 +493,6 @@
 }
 
 
-/* This section contains the primary dashboard content. */
 .dashboard-panel {
     background-color: var(--white);
 
@@ -548,7 +520,6 @@
 }
 
 
-/* This section styles tables used in the dashboard. */
 .table-container {
     width: 100%;
 
@@ -599,7 +570,6 @@
 }
 
 
-/* This keeps the dashboard usable on medium-sized screens. */
 @media (max-width: 1000px) {
 
     .dashboard-shell {
@@ -623,7 +593,6 @@
 }
 
 
-/* This keeps the dashboard usable on smaller screens. */
 @media (max-width: 700px) {
 
     .dashboard-shell {

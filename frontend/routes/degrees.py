@@ -9,7 +9,6 @@ router = APIRouter()
 templates = Jinja2Templates(directory="frontend/templates")
 
 
-# Backend integration point.
 def get_degree_programs():
     """Retrieve graduate degree programs from the database."""
 
