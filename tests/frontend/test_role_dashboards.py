@@ -71,6 +71,8 @@ def test_advisor_dashboard_shows_only_assigned_program_applications(browser):
     assert "Avery Bennett" in response.text
     assert "Maya Thompson" in response.text
     assert "Outside Program" not in response.text
+    assert '/advisor/reports' in response.text
+    assert "Generate Reports" in response.text
     assert 'class="summary-value">2</strong>' in response.text
     assert response.text.count('class="summary-value">1</strong>') == 3
 
