@@ -3,6 +3,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from frontend.routes.degrees import get_degree_program
+from frontend.presentation import display_timestamp
 from backend.service import accounts, applications
 
 
@@ -39,7 +40,10 @@ async def my_applications(request: Request):
         request=request,
         name="applicant/my_applications.html",
         context={
-            "applications": applications.list_applications(user),
+            "applications": [
+                dict(application, last_updated_display=display_timestamp(application.get("last_updated")))
+                for application in applications.list_applications(user)
+            ],
         },
     )
 

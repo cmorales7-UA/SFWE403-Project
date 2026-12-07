@@ -983,3 +983,13 @@
         width: 100%;
     }
 }
+
+
+.review-application-closed {
+    cursor: default;
+    background: #f6f8fa;
+}
+
+.review-application-closed:hover {
+    background: #f6f8fa;
+}

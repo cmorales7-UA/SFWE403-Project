@@ -70,6 +70,23 @@
 }
 
 
+.sidebar-role-text {
+    min-width: 0;
+    white-space: normal;
+}
+
+.sidebar-user-name {
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.sidebar-user-name + .sidebar-user-role {
+    color: var(--text-secondary);
+    font-size: .78rem;
+    font-weight: 500;
+    margin-top: .25rem;
+}
+
 .sidebar-collapsed .sidebar-role-text {
     width: 0;
 

@@ -19,8 +19,12 @@
 
             {% for application in applications %}
 
+            {% if application.is_reviewable %}
             <a href="/reviewer/applications?application={{ application.application_id }}"
                 class="review-application-item {% if selected_application and selected_application.id == application.application_id %}active{% endif %}">
+            {% else %}
+            <div class="review-application-item review-application-closed">
+            {% endif %}
 
                 <div class="review-application-item-heading">
 
@@ -28,7 +32,9 @@
                         {{ application.applicant_name }}
                     </strong>
 
-                    {% if application.review_completed %}
+                    {% if not application.is_reviewable %}
+                    <span class="review-progress">{{ application.application_status }}</span>
+                    {% elif application.review_completed %}
                     <span class="review-progress review-progress-complete">
                         Reviewed
                     </span>
@@ -45,10 +51,15 @@
                 </span>
 
                 <span>
-                    Review Due: {{ application.due_date }}
+                    Review Due: {{ application.due_date_display }}
                 </span>
 
-            </a>
+                {% if not application.is_reviewable %}
+                <span>Review closed or unavailable</span>
+                </div>
+                {% else %}
+                </a>
+                {% endif %}
 
             {% endfor %}
 
@@ -520,8 +531,9 @@
         <div class="review-selection-empty">
 
             <h3>
-                No Application Selected
+                {{ "Application unavailable" if review_error else "No Application Selected" }}
             </h3>
+            <p{% if review_error %} role="alert"{% endif %}>{{ review_error or "Choose an application that is in review." }}</p>
 
             
 

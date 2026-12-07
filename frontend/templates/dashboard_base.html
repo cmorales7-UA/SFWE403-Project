@@ -8,9 +8,13 @@
 
         <div class="sidebar-header">
 
+            {% set actor = request.state.user | default({}, true) %}
+            {% set full_name = ((actor.first_name | default('', true)) ~ ' ' ~ (actor.last_name | default('', true))) | trim %}
             <div class="sidebar-role-text">
-                {% block sidebar_role %}
-                {% endblock %}
+                {% if full_name or actor.username %}
+                <div class="sidebar-user-name">{{ full_name or actor.username }}</div>
+                {% endif %}
+                <div class="sidebar-user-role">{% block sidebar_role %}{% endblock %}</div>
             </div>
 
             <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="Collapse navigation"

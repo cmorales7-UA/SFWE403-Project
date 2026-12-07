@@ -279,6 +279,9 @@ def get_reviewer_application(application_id, actor):
 
     application = _get_application(application_id)
 
+    if application["program_id"] not in (actor.get("assigned_program_ids") or []):
+        raise HTTPException(403, "You are not assigned to this degree program")
+
     if application.get("status") != REVIEW_READY_STATUS:
         raise HTTPException(
             409,
