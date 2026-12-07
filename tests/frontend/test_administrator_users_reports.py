@@ -212,3 +212,55 @@ def test_report_csv_matches_filters_and_updates_on_reload(admin_client):
     )
     assert "Avery Bennett" in filtered.text
     assert "1 record found." in " ".join(filtered.text.split())
+
+def test_advisor_report_table_and_csv_use_the_same_projection(admin_client):
+    client, actor, program_id = admin_client
+    actor.update(user_type="advisor", assigned_program_ids=[program_id])
+    create_application("Advised Applicant", "In Review", program_id)
+    other_program = database.save_program({"degree_name": "Another program"})
+    create_application("Outside Program", "In Review", other_program)
+
+    params = {"report_type": "custom", "column": ["status", "applicant_name"],
+              "program_id": program_id, "generate": "1"}
+    page = client.get("/advisor/reports", params=params)
+    assert page.status_code == 200, page.text
+    table = page.text.split("<table", 1)[1]
+    assert table.index("In Review") < table.index("Advised Applicant")
+    assert "Outside Program" not in page.text
+    assert "Another program" not in page.text
+    assert "/advisor/reports.csv?" in page.text
+
+    exported = client.get("/advisor/reports.csv", params=params)
+    assert exported.headers["cache-control"] == "no-store"
+    rows = list(csv.reader(io.StringIO(exported.text)))
+    assert rows[1:] == [["In Review", "Advised Applicant"]]
+    denied = client.get("/advisor/reports.csv", params={**params, "program_id": other_program})
+    assert denied.status_code in (403, 404)
+    assert client.get("/administrator/reports").status_code == 403
+
+
+def test_program_report_and_chart_views(admin_client):
+    client, _, program_id = admin_client
+    create_application("Reviewer Queue", "In Review", program_id)
+    create_application("Waiting Applicant", "Submitted", program_id, campus="online")
+    for kind in ("recommended", "denied-deferred", "in-review", "graphical"):
+        response = client.get("/administrator/reports", params={
+            "report_type": kind, "program_id": program_id, "generate": "1", "dimension": "campus",
+        })
+        assert response.status_code == 200, response.text
+        assert "Download CSV" in response.text
+        if kind == "in-review":
+            assert "Reviewer Queue" in response.text
+            assert "Waiting Applicant" not in response.text
+        if kind == "graphical":
+            assert "<meter" in response.text
+            assert 'value="1"' in response.text
+
+def test_custom_report_with_all_columns_cleared_keeps_form_open(admin_client):
+    client, _, _ = admin_client
+    response = client.get("/administrator/reports", params={
+        "report_type": "custom", "generate": "1", "select_columns": "1",
+    })
+    assert response.status_code == 422
+    assert "Select at least one column" in response.text
+    assert ' checked' not in response.text
