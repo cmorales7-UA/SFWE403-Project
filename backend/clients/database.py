@@ -16,7 +16,6 @@ def connect():
     db = sqlite3.connect(path)
     db.row_factory = sqlite3.Row
 
-    # Existing tables
     db.execute('CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE COLLATE NOCASE, email TEXT NOT NULL UNIQUE COLLATE NOCASE, data TEXT NOT NULL)')
 
     db.execute('CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires REAL NOT NULL)')
@@ -91,7 +90,6 @@ def connect():
     return db
 
 
-# Existing User Functions
 
 def users():
     with connect() as db:
@@ -123,7 +121,6 @@ def save_user(data, user_id=None):
     return user_id
 
 
-# Existing Degree Program Functions
 
 def programs():
     with connect() as db:
@@ -149,7 +146,6 @@ def save_program(data, program_id=None):
         return program_id
 
 
-# Existing Application Functions
 
 def applications():
     with connect() as db:
@@ -211,7 +207,6 @@ def save_application(data, application_id=None):
         return application_id
 
 
-# Existing Application Communication
 
 def save_message(
     application_id,
@@ -246,7 +241,6 @@ def messages(application_id):
         ]
 
 
-# Existing Recommendation Requests
 
 def save_recommendation_request(
     application_id,

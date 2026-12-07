@@ -59,7 +59,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const campus = formData.get("campus");
         const term = formData.get("term");
 
-        // Validate the selected degree program.
         if (!programId || !campus || !term) {
             showMessage(
                 "Select a degree program, campus, and term.",
@@ -78,7 +77,6 @@ document.addEventListener("DOMContentLoaded", () => {
             "application_action"
         ]);
 
-        // Collect text fields for the backend.
         for (const [name, value] of formData.entries()) {
 
             if (excludedFields.has(name)) {
@@ -93,7 +91,6 @@ document.addEventListener("DOMContentLoaded", () => {
             fields[name] = value;
         }
 
-        // Match the backend ApplicationCreate schema.
         const payload = {
             program_id: programId,
             campus: campus,
@@ -123,7 +120,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
             }
 
-            // Backend successfully created the application.
             showMessage(
                 submitted
                     ? "Application record submitted successfully."
