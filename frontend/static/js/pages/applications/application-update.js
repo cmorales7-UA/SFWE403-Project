@@ -26,7 +26,6 @@ document.addEventListener("DOMContentLoaded", () => {
     feedback.style.color = isError ? "#AB0520" : "#166534";
   }
 
-  // Load the existing application from the backend.
   async function loadApplication() {
     try {
       const response = await fetch(
@@ -46,7 +45,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const fields = application.fields || {};
 
-      // Populate the existing application form.
       for (const control of form.elements) {
         if (!control.name || control.type === "file") {
           continue;
@@ -65,7 +63,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
 
-      // Show application information that is not editable here.
       for (const name of ["campus", "term"]) {
         const control = form.elements.namedItem(name);
 
@@ -81,7 +78,6 @@ document.addEventListener("DOMContentLoaded", () => {
         submissionDate.value = application.submission_date || "";
       }
 
-      // Update conditional international applicant fields.
       const internationalOption = form.querySelector(
         'input[name="is_international_applicant"]:checked',
       );
@@ -109,7 +105,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Save modified application fields.
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
 

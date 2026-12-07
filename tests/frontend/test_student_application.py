@@ -95,7 +95,6 @@ def test_software_engineering_application_page(monkeypatch):
     assert "Spring 2028" in html
     assert "Fall 2028" in html
 
-    # Terms from another program should not appear.
     assert "Fall 2027" not in html
 
 
@@ -121,7 +120,6 @@ def test_computer_science_application_page(monkeypatch):
     assert 'value="online"' in html
     assert "Fall 2027" in html
 
-    # Computer Science does not offer these terms.
     assert "Spring 2028" not in html
     assert "Fall 2028" not in html
 

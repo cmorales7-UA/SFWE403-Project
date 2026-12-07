@@ -8,17 +8,6 @@ router = APIRouter()
 templates = Jinja2Templates(directory="frontend/templates")
 
 
-def get_recommendation_request(request: Request):
-    """
-    Backend integration point.
-
-    The backend should return the recommendation request
-    associated with the currently authenticated reference.
-    """
-
-    return None
-
-
 @router.get(
     "/reference/recommendation",
     response_class=HTMLResponse,
@@ -26,19 +15,11 @@ def get_recommendation_request(request: Request):
 )
 async def reference_recommendation(request: Request):
 
-    recommendation_request = get_recommendation_request(
-        request
-    )
-
     return templates.TemplateResponse(
         request=request,
         name="reference/recommendation.html",
         context={
-            "recommendation_request":
-                recommendation_request,
-
-            # Enable after backend authorization and
-            # persistent submission are implemented.
+            "recommendation_request": None,
             "submission_enabled": False,
         },
     )

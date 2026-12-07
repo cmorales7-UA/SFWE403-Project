@@ -121,12 +121,10 @@ async def administrator_dashboard(request: Request):
             "summary": summary,
             "applications": application_rows,
         },
-        # Prevent the browser from reusing an old dashboard after edits.
         headers={"Cache-Control": "no-store"},
     )
 
 
-# Shared role check for dashboard pages.
 def dashboard_actor(request: Request, role: str):
     try:
         actor = accounts.session_user(
@@ -142,7 +140,6 @@ def dashboard_actor(request: Request, role: str):
 
 
 def dashboard_page(request, template, context):
-    # Fetch all data on each request and prevent stale browser caching.
     return templates.TemplateResponse(
         request=request,
         name=template,
@@ -349,8 +346,6 @@ async def it_support_dashboard(request: Request):
     )
 
 
-# IT Support account management remains a separate frontend integration
-# task; dashboard counts above already reflect real persisted accounts.
 @router.get(
     "/it-support/manage-users",
     response_class=HTMLResponse,

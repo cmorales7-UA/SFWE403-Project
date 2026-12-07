@@ -1,4 +1,3 @@
-// This section controls the dashboard sidebar.
 const sidebarToggle = document.getElementById("sidebar-toggle");
 const sidebarToggleIcon = document.getElementById("sidebar-toggle-icon");
 const dashboardShell = document.getElementById("dashboard-shell");

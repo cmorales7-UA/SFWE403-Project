@@ -1,349 +1,115 @@
 {% extends "dashboard_base.html" %}
-
-
-{% block title %}
-Generate Reports | UA-GDAS
-{% endblock %}
-
-
-{% block page_css %}
-<link rel="stylesheet" href="/static/css/pages/admin/reports.css">
-{% endblock %}
-
-
-{% block sidebar_role %}
-Administrator
-{% endblock %}
-
-
+{% block title %}Application reports | UA-GDAS{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="/static/css/pages/admin/reports.css">{% endblock %}
+{% block sidebar_role %}{{ "Graduate Program Advisor" if role == "advisor" else "Administrator" }}{% endblock %}
 {% block sidebar_navigation %}
-
-{% set admin_active_page = "reports" %}
-
-{% include "partials/navigation/administrator_sidebar.html" %}
-
+    {% set admin_active_page = "reports" %}
+    {% set advisor_active_page = "reports" %}
+    {% include "partials/navigation/" ~ role ~ "_sidebar.html" %}
 {% endblock %}
-
-
-{% block dashboard_heading %}
-Generate Reports
-{% endblock %}
-
-
-{% block dashboard_summary %}
-{% endblock %}
-
-
+{% block dashboard_heading %}Application reports{% endblock %}
 {% block dashboard_content %}
-
 <div class="reports-page">
-
-
-    <form class="reports-controls" method="get" action="/administrator/reports">
-
+    <nav class="report-types" aria-label="Report type">
+        {% for key, title in types.items() %}
+        <a href="{{ page }}?report_type={{ key }}" {% if key == report_type %}aria-current="page"{% endif %}>{{ title }}</a>
+        {% endfor %}
+    </nav>
+    <form class="reports-controls" method="get" action="{{ page }}">
+        <h2>{{ types[report_type] }}</h2>
+        <input type="hidden" name="report_type" value="{{ report_type }}">
         <input type="hidden" name="generate" value="1">
-
-
-        <div class="report-type-field">
-
-            <label for="report_type">
-                Report Type
-            </label>
-
-            <select id="report_type" name="report_type">
-
-                {% for value, label in report_types.items() %}
-
-                <option value="{{ value }}" {% if selected_report_type==value %}selected{% endif %}>
-                    {{ label }}
-                </option>
-
-                {% endfor %}
-
-            </select>
-
-        </div>
-
-
-        <div class="report-filter-heading">
-
-            <h2>
-                Report Filters
-            </h2>
-
-            <p>Current Applicants excludes finalized decisions. Status Report includes all applications.</p>
-
-        </div>
-
-
         <div class="report-filter-grid">
-
             <div class="report-field">
-
-                <label for="term">
-                    Term
-                </label>
-
-                <select id="term" name="term">
-
-                    <option value="">
-                        All Terms
-                    </option>
-
-                    {% for term in term_options %}
-
-                    <option value="{{ term }}" {% if filters.term==term %}selected{% endif %}>
-                        {{ term }}
-                    </option>
-
+                <label for="program_id">Degree program</label>
+                {% set required_program = report_type in ["current-applicants", "recommended", "denied-deferred", "in-review"] %}
+                <select id="program_id" name="program_id" {% if required_program %}required{% endif %}>
+                    <option value="">{{ "Select a program" if required_program else "All programs" }}</option>
+                    {% for program in programs %}
+                    <option value="{{ program.id }}" {% if program.id == program_id %}selected{% endif %}>{{ program.degree_name }}</option>
                     {% endfor %}
-
                 </select>
-
             </div>
-
-
+            {% if report_type == "graphical" %}
             <div class="report-field">
-
-                <label for="campus">
-                    Campus
-                </label>
-
-                <select id="campus" name="campus">
-
-                    <option value="">
-                        All Campuses
-                    </option>
-
-                    {% for campus in campus_options %}
-
-                    <option value="{{ campus }}" {% if filters.campus==campus %}selected{% endif %}>
-                        {{ campus }}
-                    </option>
-
+                <label for="dimension">Compare applications by</label>
+                <select id="dimension" name="dimension">
+                    {% for key, label in dimensions.items() %}
+                    <option value="{{ key }}" {% if key == dimension %}selected{% endif %}>{{ label }}</option>
                     {% endfor %}
-
                 </select>
-
             </div>
-
-
-            <div class="report-field">
-
-                <label for="status">
-                    Application Status
-                </label>
-
-                <select id="status" name="status">
-
-                    <option value="">
-                        All Statuses
-                    </option>
-
-                    {% for status in status_options %}
-
-                    <option value="{{ status }}" {% if filters.status==status %}selected{% endif %}>
-                        {{ status }}
-                    </option>
-
-                    {% endfor %}
-
-                </select>
-
-            </div>
-
-
-            <div class="report-field">
-
-                <label for="decision">
-                    Decision
-                </label>
-
-                <select id="decision" name="decision">
-
-                    <option value="">
-                        All Decisions
-                    </option>
-
-                    {% for decision in decision_options %}
-
-                    <option value="{{ decision }}" {% if filters.decision==decision %}selected{% endif %}>
-                        {{ decision }}
-                    </option>
-
-                    {% endfor %}
-
-                </select>
-
-            </div>
-
+            {% endif %}
         </div>
-
-
+        {% if report_type == "custom" %}
+        <fieldset class="report-columns">
+            <legend>Columns to include</legend>
+            <input type="hidden" name="select_columns" value="1">
+            {% if column_error %}<p role="alert">Select at least one column to generate the report.</p>{% endif %}
+            {% set selected_columns = default_columns if columns is none else columns %}
+            {% for group, members in groups.items() %}
+            <details {% if group == "Application" or column_error %}open{% endif %}>
+                <summary>{{ group }}</summary>
+                <div class="column-options">
+                    {% for key, label in members.items() %}
+                    <label><input type="checkbox" name="column" value="{{ key }}" {% if key in selected_columns %}checked{% endif %}> {{ label }}</label>
+                    {% endfor %}
+                </div>
+            </details>
+            {% endfor %}
+        </fieldset>
+        {% endif %}
+        <details {% if filters %}open{% endif %}>
+            <summary>Filter applications</summary>
+            <div class="report-filter-grid">
+                {% for key in (fields if report_type == "custom" else ["term", "campus", "status", "decision"]) %}
+                <div class="report-field">
+                    <label for="filter-{{ key }}">{{ fields[key] }}</label>
+                    <input id="filter-{{ key }}" name="{{ key }}" value="{{ filters.get(key, '') }}" {% if key in choices %}list="{{ key }}-choices"{% endif %}>
+                    {% if key in choices %}
+                    <datalist id="{{ key }}-choices">
+                        {% for value in choices[key] %}<option value="{{ value }}"></option>{% endfor %}
+                    </datalist>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </details>
         <div class="report-actions">
-
-            <a href="/administrator/reports" class="report-clear-button">
-                Clear
-            </a>
-
-            <button type="submit" class="report-generate-button">
-                Generate Report
-            </button>
-
+            <a class="report-clear-button" href="{{ page }}?report_type={{ report_type }}">Clear</a>
+            <button class="report-generate-button">Generate {{ "chart" if report_type == "graphical" else "report" }}</button>
         </div>
-
     </form>
-
-
-    <section class="report-results">
-
-        <div class="report-results-heading">
-
+    {% if result %}
+    <section class="report-results" aria-label="Report results">
+        <header class="report-results-heading">
             <div>
-
-                <span class="report-label">
-                    Report
-                </span>
-
-                <h2>
-                    {{ report_types[selected_report_type] }}
-                </h2>
-
-                {% if report_requested %}
-
-                <p>
-                    {{ result_count }}
-                    record{% if result_count != 1 %}s{% endif %}
-                    found.
-                </p>
-
-                {% else %}
-
-                
-
-                {% endif %}
-
+                <h2>{{ dimensions[dimension] if report_type == "graphical" else types[report_type] }}</h2>
+                <p>{{ result.rows|length }} record{{ "" if result.rows|length == 1 else "s" }} found.</p>
             </div>
-
-
-            {% if report_requested %}
-
-            {% if report_rows %}
-
-            <a href="/administrator/reports.csv?{{ report_csv_query }}"
-                class="report-download-button">
-                Download CSV
-            </a>
-
-            {% else %}
-
-            <span class="report-download-button report-download-disabled" aria-disabled="true"
-                title="No report data is available to download.">
-                Download CSV
-            </span>
-
-            {% endif %}
-
-            {% endif %}
-
-        </div>
-
-
-        {% if report_requested %}
-
-        {% if report_rows %}
-
-        <div class="report-table-wrapper">
-
+            <a class="report-download-button" href="{{ page }}.csv?{{ query }}">Download CSV</a>
+        </header>
+        {% if report_type == "graphical" and result.chart %}
+        <ul class="report-chart">
+            {% for label, count in result.chart.items() %}
+            <li><span>{{ label }}</span><meter aria-label="{{ label }}" value="{{ count }}" min="0" max="{{ result.chart.values()|max }}"></meter><strong>{{ count }}</strong></li>
+            {% endfor %}
+        </ul>
+        {% elif result.rows %}
+        <div class="report-table-wrapper" tabindex="0" aria-label="Application report table" role="region">
             <table class="report-table">
-
-                <thead>
-
-                    <tr>
-                        <th>Applicant</th>
-                        <th>Degree Program</th>
-                        <th>Campus</th>
-                        <th>Term</th>
-                        <th>Status</th>
-                        <th>Decision</th>
-                    </tr>
-
-                </thead>
-
-
+                <thead><tr>{% for key in result.columns %}<th scope="col">{{ fields[key] }}</th>{% endfor %}</tr></thead>
                 <tbody>
-
-                    {% for application in report_rows %}
-
-                    <tr>
-
-                        <td class="report-applicant">
-                            {{ application.applicant_name }}
-                        </td>
-
-                        <td>
-                            {{ application.degree_program }}
-                        </td>
-
-                        <td>
-                            {{ application.campus }}
-                        </td>
-
-                        <td>
-                            {{ application.term }}
-                        </td>
-
-                        <td>
-                            {{ application.status }}
-                        </td>
-
-                        <td>
-                            {{ application.decision or "—" }}
-                        </td>
-
-                    </tr>
-
+                    {% for row in result.rows %}
+                    <tr>{% for key in result.columns %}<td>{{ row[key] or "—" }}</td>{% endfor %}</tr>
                     {% endfor %}
-
                 </tbody>
-
             </table>
-
         </div>
-
         {% else %}
-
-        <div class="report-empty">
-
-            <h3>
-                No Report Data
-            </h3>
-
-            <p>
-                No applications matched the selected report criteria.
-            </p>
-
-        </div>
-
+        <p class="report-empty">No applications matched the selected report criteria.</p>
         {% endif %}
-
-        {% else %}
-
-        <div class="report-empty">
-
-            <h3>
-                Generate a Report
-            </h3>
-
-            
-
-        </div>
-
-        {% endif %}
-
     </section>
-
-
+    {% endif %}
 </div>
-
 {% endblock %}

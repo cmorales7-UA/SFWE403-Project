@@ -15,7 +15,6 @@ from frontend.routes.reports import router as reports_router
 from frontend.routes.recommendations import router as recommendations_router
 from frontend.routes.admissions import router as admissions_router
 
-# This router combines all routes that belong to the Front End subsystem.
 router = APIRouter()
 
 router.include_router(home_router)

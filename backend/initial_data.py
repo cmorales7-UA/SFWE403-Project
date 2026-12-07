@@ -33,7 +33,6 @@ PEOPLE = [
 
 
 def main():
-    # Never seed into an already populated database.
     if database.users():
         return
 
@@ -56,7 +55,6 @@ def main():
         )
         programs[name] = database.save_program(payload.model_dump(mode="json"))
 
-    # Random local credentials, never a fixed password embedded in the source.
     password = os.environ.get("GDAS_STARTER_PASSWORD") or secrets.token_urlsafe(18)
     users = {}
     for username, first, last, role, area in PEOPLE:

@@ -52,7 +52,6 @@ def test_dashboard_reads_persistent_applications_and_updates(monkeypatch, tmp_pa
     assert 'class="summary-value">2</strong>' in response.text
     assert response.text.count('class="summary-value">1</strong>') == 3
 
-    # Modify the same record in SQLite, then request a new page.
     changed = database.get_application(pending_id)
     changed["status"] = "In Review"
     database.save_application(changed, pending_id)
