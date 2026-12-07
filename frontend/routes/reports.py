@@ -51,7 +51,7 @@ REPORT_NAV = {
     "denied-deferred": "Denied / deferred",
     "in-review": "In review",
     "graphical": "Graphical analysis",
-    "applicant-status": "Status history",
+    "applicant-status": "Applicant status",
 }
 SAVED_FILTERS = ("citizenship", "visa", "previous_ua_affiliation",
                  "resident_tuition_eligibility", "english_test_date", "english_proficiency_score")
