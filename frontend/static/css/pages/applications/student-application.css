@@ -1,11 +1,9 @@
-/* This section controls the main Student Application form. */
 .student-application-form {
     width: 100%;
     max-width: 1100px;
 }
 
 
-/* This section creates each application section. */
 .application-section {
     margin-bottom: 22px;
     padding: 32px 36px;
@@ -17,7 +15,6 @@
 }
 
 
-/* This section styles each numbered application heading. */
 .application-section-heading {
     display: flex;
     align-items: center;
@@ -61,7 +58,6 @@
 }
 
 
-/* This section creates the two-column form layout. */
 .application-form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -90,7 +86,6 @@
 }
 
 
-/* This section styles form labels. */
 .application-field label {
     margin-bottom: 8px;
 
@@ -111,7 +106,6 @@
 }
 
 
-/* This section styles text fields, dropdowns, and text areas. */
 .application-field input,
 .application-field select,
 .application-field textarea {
@@ -148,7 +142,6 @@
 }
 
 
-/* This section provides feedback when interacting with a field. */
 .application-field input:hover,
 .application-field select:hover,
 .application-field textarea:hover {
@@ -167,7 +160,6 @@
 }
 
 
-/* This gives read-only fields a clear visual state. */
 .application-field input[readonly] {
     background-color: #f4f6f8;
     color: #6b7280;
@@ -178,7 +170,6 @@
 }
 
 
-/* This section improves file upload fields. */
 .application-field input[type="file"] {
     min-height: 48px;
 
@@ -212,7 +203,6 @@
 }
 
 
-/* This section separates each recommendation contact. */
 .reference-entry {
     margin-bottom: 18px;
     padding: 24px;
@@ -239,7 +229,6 @@
 }
 
 
-/* This section separates international applicant fields. */
 .international-section {
     margin-top: 30px;
     padding: 24px;
@@ -261,7 +250,6 @@
 }
 
 
-/* This section contains the application submission control. */
 .application-actions {
     display: flex;
     justify-content: flex-end;
@@ -302,7 +290,6 @@
 }
 
 
-/* This section styles the primary application action. */
 .application-submit-button {
     min-width: 190px;
 
@@ -429,7 +416,6 @@
     line-height: 1.5;
 }
 
-/* This keeps the application usable on smaller screens. */
 @media (max-width: 800px) {
 
     .application-section {

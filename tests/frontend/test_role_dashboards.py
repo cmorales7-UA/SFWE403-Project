@@ -71,6 +71,8 @@ def test_advisor_dashboard_shows_only_assigned_program_applications(browser):
     assert "Avery Bennett" in response.text
     assert "Maya Thompson" in response.text
     assert "Outside Program" not in response.text
+    assert '/advisor/reports' in response.text
+    assert "Generate Reports" in response.text
     assert 'class="summary-value">2</strong>' in response.text
     assert response.text.count('class="summary-value">1</strong>') == 3
 
@@ -206,3 +208,89 @@ def test_it_user_management_reads_accounts_and_saves_allowed_fields(browser):
         f"/api/users/{user_id}", json={"user_type": "administrator"},
     )
     assert restricted.status_code == 403
+
+
+@pytest.mark.parametrize("role,path", [
+    ("applicant", "/applicant"),
+    ("advisor", "/advisor"),
+    ("administrator", "/administrator"),
+    ("reviewer", "/reviewer"),
+    ("reference", "/reference"),
+    ("it_support", "/it-support"),
+])
+def test_sidebar_displays_authenticated_name(browser, role, path):
+    from main import app
+    _, identity = browser
+    identity.update(user_type=role, first_name="Jordan", last_name="Example")
+    response = TestClient(app).get(path)
+    assert response.status_code == 200
+    assert '<div class="sidebar-user-name">Jordan Example</div>' in response.text
+
+
+def test_applicant_timestamps_are_readable_and_keep_original_value(browser):
+    from main import app
+    _, identity = browser
+    identity.update(id=100, user_type="applicant", first_name="Jordan", last_name="Example")
+    program = database.save_program({"degree_name": "Computing"})
+    application_id = add_app("Jordan Example", program, "Submitted")
+    record = database.get_application(application_id)
+    record["last_updated"] = "2026-11-09T20:17:30+00:00"
+    database.save_application(record, application_id)
+    response = TestClient(app).get("/applicant/applications")
+    assert response.status_code == 200
+    assert "Nov 9, 2026, 1:17 PM MST" in response.text
+    assert 'datetime="2026-11-09T20:17:30+00:00"' in response.text
+
+
+def test_reviewer_open_and_closed_assignments(browser):
+    from main import app
+    _, identity = browser
+    program = database.save_program({"degree_name": "Computing"})
+    outside = database.save_program({"degree_name": "Outside"})
+    reviewer_id = add_user("reviewer", "reviewer")
+    identity.update(id=reviewer_id, user_type="reviewer", assigned_program_ids=[program])
+    active = add_app("Available Applicant", program, "In Review")
+    closed = add_app("Closed Applicant", program, "Accepted")
+    unauthorized = add_app("Private Applicant", outside, "In Review")
+    for item in (active, closed, unauthorized):
+        database.save_review_assignment(item, reviewer_id, 99, "2026-12-15")
+    client = TestClient(app)
+    response = client.get("/reviewer/applications")
+    assert response.status_code == 200
+    assert f'href="/reviewer/applications?application={active}"' in response.text
+    assert f'href="/reviewer/applications?application={closed}"' not in response.text
+    assert "Closed Applicant" in response.text
+    assert "Review closed or unavailable" in response.text
+    assert "Private Applicant" not in response.text
+    assert "Dec 15, 2026" in response.text
+    opened = client.get(f"/reviewer/applications?application={active}")
+    assert opened.status_code == 200
+    assert "Available Applicant" in opened.text
+    unavailable = client.get(f"/reviewer/applications?application={closed}")
+    assert unavailable.status_code == 409
+    assert "text/html" in unavailable.headers["content-type"]
+    assert "Application unavailable" in unavailable.text
+    denied = client.get(f"/reviewer/applications?application={unauthorized}")
+    assert denied.status_code == 403
+    assert "Private Applicant" not in denied.text
+
+
+def test_it_authorization_page_only_lists_pending_accounts(browser):
+    from main import app
+    _, identity = browser
+    identity.update(user_type="it_support", id=90)
+    pending_id = add_user("pending", "applicant")
+    pending = next(u for u in database.users() if u["id"] == pending_id)
+    pending.pop("id")
+    pending["account_status"] = "pending"
+    database.save_user(pending, pending_id)
+    add_user("existing", "applicant")
+    client = TestClient(app)
+    page = client.get("/it-support/authorize-accounts")
+    assert page.status_code == 200
+    assert "pending@example.test" in page.text
+    assert "existing@example.test" not in page.text
+    assert f'data-approve-account="{pending_id}"' in page.text
+    assert 'href="/it-support/authorize-accounts"' in page.text
+    identity.update(user_type="applicant")
+    assert client.get("/it-support/authorize-accounts").status_code == 403

@@ -437,3 +437,37 @@
         transition: none;
     }
 }
+
+
+.committee-program-picker {
+    max-width: 680px;
+}
+
+.committee-program-picker input[type="search"] {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    box-sizing: border-box;
+    border: 1px solid #cbd5df;
+    border-radius: 6px;
+    color: var(--ua-blue);
+    background: #fff;
+    font: inherit;
+}
+
+.committee-program-list {
+    max-height: 220px;
+}
+
+.committee-program-option input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin: 2px 0 0;
+    accent-color: var(--ua-blue);
+}
+
+#committee-selected-program {
+    color: var(--ua-blue);
+    font-weight: 600;
+}

@@ -100,6 +100,16 @@ def update_user(
     )
 
 
+class AccountApproval(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    approve: Literal[True]
+
+
+@router.post("/users/{user_id}/approve")
+def approve_account(user_id: int, payload: AccountApproval, actor=Depends(current_user)):
+    return accounts.approve_account(user_id, actor)
+
+
 # Degree programs
 
 

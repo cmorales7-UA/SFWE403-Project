@@ -10,7 +10,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const form = document.getElementById("applicant-message-form");
 
-    // Only initialize when the communication form exists.
     if (!form) {
         return;
     }
@@ -43,13 +42,11 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-    // Display success or error messages.
     function showFeedback(message, isError = false) {
         feedback.textContent = message;
         feedback.style.color = isError ? "#AB0520" : "#28724f";
     }
 
-    // Send application communication.
     form.addEventListener("submit", async (event) => {
 
         event.preventDefault();
@@ -57,7 +54,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const subject = subjectInput.value.trim();
         const body = bodyInput.value.trim();
 
-        // Validate required fields.
         if (!subject || !body) {
             showFeedback(
                 "Please enter both a subject and message.",
@@ -106,7 +102,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 "Email sent successfully."
             );
 
-            // Clear the form after successful delivery.
             form.reset();
 
         } catch (error) {

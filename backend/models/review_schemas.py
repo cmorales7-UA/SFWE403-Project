@@ -9,7 +9,6 @@ from pydantic import (
 )
 
 
-# Reviewer Assignment
 class ReviewAssignmentCreate(BaseModel):
     """
     Assign one or more applications to one or more
@@ -36,7 +35,6 @@ class ReviewAssignmentCreate(BaseModel):
 
         return values
 
-# Reviewer Email Notifications
 class ReviewNotificationSend(BaseModel):
     """
     Send initial review notifications for selected

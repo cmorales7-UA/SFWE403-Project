@@ -5,7 +5,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!form || !notificationForm) return;
 
-    const program = document.getElementById("committee-program");
+    const programSearch = document.getElementById("committee-program-search");
+    const programItems = [...form.querySelectorAll(".committee-program-option")];
+    const programCount = document.getElementById("committee-program-count");
+    const programEmpty = document.getElementById("committee-no-programs");
+    const selectedProgram = document.getElementById("committee-selected-program");
+    const selectedProgramId = () => form.querySelector('input[name="program_id"]:checked')?.value || "";
+
+    function filterPrograms() {
+        const terms = programSearch.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+        let shown = 0;
+        for (const item of programItems) {
+            const matches = terms.every(term => item.dataset.search.toLowerCase().includes(term));
+            item.hidden = !matches;
+            if (matches) shown++;
+        }
+        programCount.textContent = `${shown} of ${programItems.length} programs`;
+        programEmpty.hidden = shown > 0;
+        programEmpty.textContent = programItems.length
+            ? "No programs match your search."
+            : "No assigned degree programs.";
+    }
+
+    function updateSelectedProgram() {
+        const current = form.querySelector('input[name="program_id"]:checked');
+        selectedProgram.textContent = current
+            ? `Selected: ${current.closest("label").querySelector("strong").textContent.trim()}`
+            : "No program selected.";
+    }
     const deadline = document.getElementById("committee-deadline");
     const saveButton = document.getElementById("save-review-assignments");
     const sendButton = document.getElementById("send-review-notifications");
@@ -65,7 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         saveButton.disabled =
             busy ||
-            !program.value ||
+            !selectedProgramId() ||
             !apps.length ||
             !reviewers.length ||
             !deadline.value ||
@@ -73,7 +100,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function filterOptions() {
-        const programId = program.value;
+        const programId = selectedProgramId();
         let visibleApps = 0;
         let visibleReviewers = 0;
 
@@ -231,12 +258,8 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
         const savedProgram = sessionStorage.getItem(programKey);
 
-        if (
-            savedProgram &&
-            [...program.options].some(option => option.value === savedProgram)
-        ) {
-            program.value = savedProgram;
-        }
+        const savedOption = programItems.find(item => item.querySelector("input").value === savedProgram);
+        if (savedOption) savedOption.querySelector("input").checked = true;
 
         const flash = JSON.parse(
             sessionStorage.getItem(flashKey) || "null"
@@ -257,23 +280,25 @@ document.addEventListener("DOMContentLoaded", () => {
         // Session storage is optional.
     }
 
+    if (programItems.length === 1) programItems[0].querySelector("input").checked = true;
+    filterPrograms();
+    updateSelectedProgram();
     filterOptions();
     updateNotificationState();
 
-    program.addEventListener("change", () => {
-        message(assignmentFeedback, "");
-
-        try {
-            sessionStorage.setItem(programKey, program.value);
-        } catch {
-            // The program can still be selected normally.
-        }
-
-        filterOptions();
-    });
+    programSearch.addEventListener("input", filterPrograms);
 
     form.addEventListener("change", event => {
-        if (event.target !== program) {
+        if (event.target.matches('input[name="program_id"]')) {
+            message(assignmentFeedback, "");
+            try {
+                sessionStorage.setItem(programKey, selectedProgramId());
+            } catch {
+                // Selection remains available without session storage.
+            }
+            updateSelectedProgram();
+            filterOptions();
+        } else {
             updateSaveState();
         }
     });
@@ -292,7 +317,7 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         if (
-            !program.value ||
+            !selectedProgramId() ||
             !applicationIds.length ||
             !reviewerIds.length ||
             !deadline.value ||

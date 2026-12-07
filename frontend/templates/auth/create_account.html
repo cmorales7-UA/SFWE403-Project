@@ -11,10 +11,10 @@ Create Account | UA-GDAS
     <div class="account-container">
 
         <h1>Create Account</h1>
+        <p>New accounts require authorization before you can log in.</p>
 
-        <form class="account-form">
+        <form class="account-form" method="post">
 
-            <!-- This section collects the user's account credentials. -->
             <section class="form-section">
 
                 <div class="section-heading">
@@ -51,7 +51,6 @@ Create Account | UA-GDAS
             </section>
 
 
-            <!-- This section collects the security questions used for account recovery. -->
             <section class="form-section">
 
                 <div class="section-heading">
@@ -114,7 +113,6 @@ Create Account | UA-GDAS
             </section>
 
 
-            <!-- This section collects the user's personal and contact information. -->
             <section class="form-section">
 
                 <div class="section-heading">
@@ -189,7 +187,6 @@ Create Account | UA-GDAS
             </section>
 
 
-            <!-- This button submits the Create Account form. -->
             <div class="form-actions">
 
                 <button
@@ -201,10 +198,14 @@ Create Account | UA-GDAS
 
             </div>
 
+            <p id="registration-feedback" role="status" aria-live="polite"></p>
         </form>
+        <a href="/login">Return to Log In</a>
 
     </div>
 
 </section>
+
+<script src="/static/js/pages/auth/create-account.js" defer></script>
 
 {% endblock %}

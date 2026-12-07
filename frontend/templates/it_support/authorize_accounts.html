@@ -1,0 +1,38 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Authorize Accounts | UA-GDAS{% endblock %}
+{% block sidebar_role %}IT Support{% endblock %}
+{% block sidebar_navigation %}
+    {% set it_support_active_page = "authorize-accounts" %}
+    {% include "partials/navigation/it_support_sidebar.html" %}
+{% endblock %}
+{% block dashboard_heading %}Authorize Accounts{% endblock %}
+{% block dashboard_content %}
+<div class="dashboard-panel">
+    <div class="panel-heading">
+        <h2>Accounts awaiting authorization ({{ pending_accounts|length }})</h2>
+    </div>
+    <div class="table-container">
+        <table class="dashboard-table">
+            <thead>
+                <tr><th scope="col">Name</th><th scope="col">Username</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Action</th></tr>
+            </thead>
+            <tbody>
+                {% for account in pending_accounts %}
+                <tr>
+                    <td>{{ account.first_name }} {{ account.last_name }}</td>
+                    <td>{{ account.username }}</td>
+                    <td>{{ account.email }}</td>
+                    <td>{{ account.user_type|replace('_', ' ')|title }}</td>
+                    <td><button type="button" class="authorize-button" data-approve-account="{{ account.id }}">Authorize</button></td>
+                </tr>
+                {% else %}
+                <tr class="empty-row"><td colspan="5">No accounts are awaiting authorization.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p id="authorization-feedback" role="status" aria-live="polite" class="authorization-feedback"></p>
+</div>
+<script src="/static/js/pages/admin/authorize-accounts.js" defer></script>
+{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="/static/css/pages/admin/authorize-accounts.css">{% endblock %}

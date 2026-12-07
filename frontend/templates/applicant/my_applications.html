@@ -73,7 +73,7 @@ My Applications
         <div class="application-term">
 
             <strong>
-                {{ application.campus }}
+                {{ application.campus | title }}
             </strong>
 
             <span>
@@ -94,7 +94,11 @@ My Applications
 
         <div class="application-updated">
 
-            {{ application.last_updated }}
+            {% if application.last_updated %}
+            <time datetime="{{ application.last_updated }}">{{ application.last_updated_display }}</time>
+            {% else %}
+            {{ application.last_updated_display }}
+            {% endif %}
 
         </div>
 

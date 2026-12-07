@@ -9,6 +9,8 @@ from backend.service import (
     programs,
     review_committee,
 )
+from backend.clients import reviewer_data
+from frontend.presentation import display_date
 from frontend.routes.degrees import get_degree_program
 
 router = APIRouter()
@@ -128,18 +130,36 @@ async def reviewer_applications(
             status_code=303,
         )
 
-    assigned_applications = review_committee.list_assignments(user)
+    allowed_programs = set(user.get("assigned_program_ids") or [])
+    assigned_applications = []
+    for assignment in review_committee.list_assignments(user):
+        if assignment["program_id"] not in allowed_programs:
+            continue
+        saved = reviewer_data.get_recommendation(assignment["application_id"], user["id"])
+        assigned_applications.append(dict(
+            assignment,
+            is_reviewable=assignment["application_status"] == review_committee.REVIEW_READY_STATUS,
+            review_completed=(saved or {}).get("recommendation") in {"recommend", "deny", "defer"},
+            due_date_display=display_date(assignment.get("due_date")),
+        ))
 
     selected_application = None
-
+    review_error = None
+    status_code = 200
     if application is not None:
-        # The service checks the reviewer's actual assignment.
-        record = review_committee.get_reviewer_application(
-            application,
-            user,
-        )
-
-        selected_application = reviewer_application_details(record)
+        try:
+            record = review_committee.get_reviewer_application(application, user)
+        except HTTPException as error:
+            if error.status_code not in {403, 404, 409}:
+                raise
+            status_code = error.status_code
+            review_error = (
+                "This application is no longer in review. Select an available assignment."
+                if error.status_code == 409
+                else "This application is not available to your account."
+            )
+        else:
+            selected_application = reviewer_application_details(record)
 
     return templates.TemplateResponse(
         request=request,
@@ -148,7 +168,10 @@ async def reviewer_applications(
             "applications": assigned_applications,
             "selected_application": selected_application,
             "advisor_messages": [],
+            "review_error": review_error,
         },
+        status_code=status_code,
+        headers={"Cache-Control": "no-store"},
     )
 
 
@@ -202,11 +225,11 @@ async def advisor_review_committee(request: Request):
 
     assigned_program_ids = set(user.get("assigned_program_ids") or [])
 
-    available_programs = [
-        program
-        for program in programs.list_programs(user)
-        if program["id"] in assigned_program_ids
-    ]
+    available_programs = sorted(
+        (program for program in programs.list_programs(user)
+         if program["id"] in assigned_program_ids),
+        key=lambda program: program["degree_name"].casefold(),
+    )
 
     ready_applications = [
         application

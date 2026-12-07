@@ -267,3 +267,28 @@ def test_admin_review_notes_persist_without_changing_advisor_decision(setup_perm
     database.save_application(record, app_id)
     assert client.put(endpoint, json={"notes": "Late edit"}).status_code == 409
     assert database.get_application(app_id)["review"]["graduate_college_notes"] == "Documents verified."
+
+
+def test_advisor_review_feedback_is_next_to_each_action(setup_permissions):
+    client, _, _, app_id = setup_permissions
+    response = client.get(f"/advisor/application-review?application={app_id}")
+    assert response.status_code == 200
+    html = response.text
+    save = html.index("Save Preliminary Review")
+    feedback = html.index('id="preliminary-review-feedback"')
+    assert save < feedback < html.index("</form>", save)
+    request = html.index('id="request-information-button"')
+    assert request < html.index('id="information-request-feedback"') < html.index("</section>", request)
+    reference = html.index('class="review-secondary-button reference-request-button"')
+    assert reference < html.index('id="reference-request-feedback"') < html.index("</section>", reference)
+
+
+def test_committee_program_search_lists_only_assigned_programs(setup_permissions):
+    client, _, _, _ = setup_permissions
+    response = client.get("/advisor/review-committee")
+    assert response.status_code == 200
+    assert 'id="committee-program-search"' in response.text
+    assert 'type="radio" name="program_id"' in response.text
+    assert 'data-search="Software Engineering' in response.text
+    assert 'data-search="Computer Science' not in response.text
+    assert '<select id="committee-program"' not in response.text

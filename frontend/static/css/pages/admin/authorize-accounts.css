@@ -1,0 +1,14 @@
+.authorize-button {
+    min-height: 40px;
+    padding: .5rem .9rem;
+    border: 1px solid var(--ua-blue);
+    border-radius: 5px;
+    background: var(--ua-blue);
+    color: white;
+    font: inherit;
+    cursor: pointer;
+}
+.authorize-button:disabled { opacity: .6; cursor: wait; }
+.authorize-button:focus-visible { outline: 2px solid var(--ua-blue); outline-offset: 3px; }
+.authorization-feedback { padding: 0 1rem; color: var(--ua-red); }
+.authorization-feedback:empty { display: none; }

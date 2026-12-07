@@ -9,13 +9,11 @@ from backend.service import accounts, applications
 from frontend.routes.degrees import get_degree_program
 
 
-# Administrator routes
 router = APIRouter()
 
 templates = Jinja2Templates(directory="frontend/templates")
 
 
-# Verify that the current user is an administrator.
 def current_administrator(request: Request):
 
     try:
@@ -124,7 +122,6 @@ async def manage_users(request: Request):
     )
 
 
-# View student applications
 @router.get(
     "/administrator/student-applications",
     response_class=HTMLResponse,
@@ -137,10 +134,8 @@ async def administrator_student_applications(request: Request):
     if user is None:
         return RedirectResponse("/login", status_code=303)
 
-    # Retrieve all student applications from the backend.
     all_applications = applications.list_applications(user)
 
-    # Retrieve existing search and filter selections.
     search_query = request.query_params.get("q", "").strip()
     selected_degree = request.query_params.get("degree", "")
     selected_term = request.query_params.get("term", "")
@@ -149,7 +144,6 @@ async def administrator_student_applications(request: Request):
         "application", ""
     )
 
-    # Filter applications based on search criteria.
     filtered_applications = []
 
     for application in all_applications:
@@ -187,7 +181,6 @@ async def administrator_student_applications(request: Request):
 
         filtered_applications.append(application)
 
-    # Retrieve the application selected by the administrator.
     selected_application = next(
         (
             application
@@ -197,7 +190,6 @@ async def administrator_student_applications(request: Request):
         None,
     )
 
-    # Generate filter options from saved applications.
     degree_options = sorted({
         application["degree_program"]
         for application in all_applications
@@ -225,7 +217,6 @@ async def administrator_student_applications(request: Request):
     )
 
 
-# Modify student application
 @router.get(
     "/administrator/student-applications/{application_id}/modify",
     response_class=HTMLResponse,
@@ -241,13 +232,11 @@ async def administrator_modify_student_application(
     if user is None:
         return RedirectResponse("/login", status_code=303)
 
-    # Retrieve the selected student application.
     application = applications.get_application(
         application_id,
         user
     )
 
-    # Retrieve the degree program associated with the application.
     selected_degree = get_degree_program(
         application["program_id"]
     )

@@ -7,9 +7,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const applicationId = form.dataset.applicationId;
-    const feedback = document.getElementById(
-        "preliminary-review-feedback"
-    );
+    const reviewFeedback = document.getElementById("preliminary-review-feedback");
+    const informationFeedback = document.getElementById("information-request-feedback");
+    const referenceFeedback = document.getElementById("reference-request-feedback");
 
     const comments = document.getElementById("review_comments");
     const missing = document.getElementById("missing_information");
@@ -33,7 +33,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let busy = false;
 
-    function showMessage(message, isError = false) {
+    function showMessage(feedback, message, isError = false) {
+        for (const item of [reviewFeedback, informationFeedback, referenceFeedback]) {
+            if (item !== feedback) item.textContent = "";
+        }
         feedback.textContent = message;
         feedback.style.color = isError ? "#AB0520" : "#166534";
     }
@@ -98,13 +101,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (busy) return;
 
         setBusy(true);
-        showMessage("Saving review...");
+        showMessage(reviewFeedback, "Saving review...");
 
         try {
             await savePreliminaryReview();
-            showMessage("Preliminary review saved successfully.");
+            showMessage(reviewFeedback, "Preliminary review saved successfully.");
         } catch (error) {
-            showMessage(error.message, true);
+            showMessage(reviewFeedback, error.message, true);
         } finally {
             setBusy(false);
         }
@@ -115,7 +118,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (busy) return;
 
         if (!missing.value.trim()) {
-            showMessage(
+            showMessage(informationFeedback, 
                 "Identify the missing information before sending a request.",
                 true
             );
@@ -129,7 +132,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         setBusy(true);
-        showMessage("Sending request...");
+        showMessage(informationFeedback, "Sending request...");
 
         try {
             // Save the latest review before requesting information.
@@ -139,9 +142,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 `/api/applications/${encodeURIComponent(applicationId)}/request-information`
             );
 
-            showMessage("Information request sent successfully.");
+            showMessage(informationFeedback, "Information request sent successfully.");
         } catch (error) {
-            showMessage(error.message, true);
+            showMessage(informationFeedback, error.message, true);
         } finally {
             setBusy(false);
         }
@@ -166,7 +169,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             setBusy(true);
-            showMessage("Sending recommendation request...");
+            showMessage(referenceFeedback, "Sending recommendation request...");
 
             try {
                 await savePreliminaryReview();
@@ -181,11 +184,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 button.textContent = "Request Sent";
                 disabledButtons.add(button);
 
-                showMessage(
+                showMessage(referenceFeedback, 
                     "Recommendation request sent successfully."
                 );
             } catch (error) {
-                showMessage(error.message, true);
+                showMessage(referenceFeedback, error.message, true);
             } finally {
                 setBusy(false);
             }
