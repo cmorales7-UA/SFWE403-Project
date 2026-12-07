@@ -1,4 +1,6 @@
 """Account storage, authentication and role rules (SRS 9.2.1 and 9.2.2)."""
+from datetime import datetime, timezone
+import json
 import secrets
 import sqlite3
 import time
@@ -19,6 +21,7 @@ def register(payload):
     for field in ('password', 'security_answer_1', 'security_answer_2'):
         data[field + '_hash'] = hash_secret(data.pop(field))
     data['user_type'] = 'applicant'
+    data['account_status'] = 'pending'
     try:
         user_id = database.save_user(data)
     except sqlite3.IntegrityError:
@@ -30,6 +33,8 @@ def authenticate(payload):
     user = next((u for u in database.users() if u['username'].casefold() == payload.username.strip().casefold()), None)
     if not user or not verify_secret(payload.password, user['password_hash']):
         raise HTTPException(401, 'Invalid username or password')
+    if user.get('account_status', 'approved') != 'approved':
+        raise HTTPException(403, 'Your account is awaiting authorization')
     token = secrets.token_urlsafe(32)
     with database.connect() as db:
         db.execute('DELETE FROM sessions WHERE expires<?', (time.time(),))
@@ -41,7 +46,7 @@ def session_user(token):
     with database.connect() as db:
         session = db.execute('SELECT user_id FROM sessions WHERE token=? AND expires>?', (token, time.time())).fetchone()
     user = next((u for u in database.users() if session and u['id'] == session['user_id']), None)
-    if user is None:
+    if user is None or user.get('account_status', 'approved') != 'approved':
         raise HTTPException(401, 'Please log in')
     return user
 
@@ -81,4 +86,26 @@ def update_user(user_id, payload, actor):
     if password:
         with database.connect() as db:
             db.execute('DELETE FROM sessions WHERE user_id=?', (user_id,))
+    return public_user(dict(user, id=user_id))
+
+
+def pending_accounts(actor):
+    require_role(actor, {'administrator', 'it_support'})
+    return [public_user(user) for user in database.users()
+            if user.get('account_status') == 'pending']
+
+
+def approve_account(user_id, actor):
+    require_role(actor, {'administrator', 'it_support'})
+    with database.connect() as db:
+        db.execute('BEGIN IMMEDIATE')
+        row = db.execute('SELECT data FROM users WHERE id=?', (user_id,)).fetchone()
+        if row is None:
+            raise HTTPException(404, 'User not found')
+        user = json.loads(row['data'])
+        if user.get('account_status', 'approved') != 'pending':
+            raise HTTPException(409, 'This account is not awaiting authorization')
+        user.update(account_status='approved', approved_by=actor['id'],
+                    approved_at=datetime.now(timezone.utc).isoformat(timespec='seconds'))
+        db.execute('UPDATE users SET data=? WHERE id=?', (json.dumps(user), user_id))
     return public_user(dict(user, id=user_id))

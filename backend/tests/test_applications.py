@@ -24,7 +24,12 @@ def register(client, name):
     }
     response = client.post("/api/users", json=value)
     assert response.status_code == 201
-    return response.json()["id"]
+    uid = response.json()["id"]
+    user = next(u for u in database.users() if u["id"] == uid)
+    user.pop("id")
+    user["account_status"] = "approved"
+    database.save_user(user, uid)
+    return uid
 
 
 def login(client, name, role=None, programs=None):

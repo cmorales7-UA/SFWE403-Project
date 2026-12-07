@@ -391,3 +391,18 @@ async def it_support_manage_users(request: Request):
             "selected_user_type": selected_user_type,
         },
     )
+
+
+@router.get(
+    "/it-support/authorize-accounts",
+    response_class=HTMLResponse,
+    name="it_support_authorize_accounts",
+)
+async def it_support_authorize_accounts(request: Request):
+    actor = dashboard_actor(request, "it_support")
+    if actor is None:
+        return RedirectResponse("/login", status_code=303)
+
+    return dashboard_page(request, "it_support/authorize_accounts.html", {
+        "pending_accounts": accounts.pending_accounts(actor),
+    })

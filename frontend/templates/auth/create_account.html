@@ -11,8 +11,9 @@ Create Account | UA-GDAS
     <div class="account-container">
 
         <h1>Create Account</h1>
+        <p>New accounts require authorization before you can log in.</p>
 
-        <form class="account-form">
+        <form class="account-form" method="post">
 
             <section class="form-section">
 
@@ -197,10 +198,14 @@ Create Account | UA-GDAS
 
             </div>
 
+            <p id="registration-feedback" role="status" aria-live="polite"></p>
         </form>
+        <a href="/login">Return to Log In</a>
 
     </div>
 
 </section>
+
+<script src="/static/js/pages/auth/create-account.js" defer></script>
 
 {% endblock %}

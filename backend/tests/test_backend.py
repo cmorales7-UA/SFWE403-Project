@@ -25,6 +25,7 @@ def sign_in(client, role='applicant', username='elend'):
     assert response.status_code == 201
     user = storage.users()[-1]
     user['user_type'] = role
+    user['account_status'] = 'approved'
     user_id = user.pop('id')
     storage.save_user(user, user_id)
     assert client.post('/api/login', json={'username': username, 'password': 'Testing123!'}).status_code == 200
@@ -56,7 +57,8 @@ def test_account_persistence_and_secret_hashes(client):
             assert saved[key] == value
     # A separate connection/client sees the same persisted record.
     with TestClient(app) as other:
-        assert other.post('/api/login', json={'username': 'elend', 'password': 'Testing123!'}).status_code == 200
+        assert other.post('/api/login', json={'username': 'elend', 'password': 'Testing123!'}).status_code == 403
+    assert saved['account_status'] == 'pending'
 
 
 def test_duplicate_and_invalid_registration(client):
@@ -155,3 +157,30 @@ def test_program_management_requires_login(client):
     assert client.get('/api/programs').status_code == 401
     assert client.get('/api/programs/1').status_code == 401
     assert client.put('/api/programs/1', json=program()).status_code == 401
+
+
+@pytest.mark.parametrize('role', ['administrator', 'it_support'])
+def test_pending_account_can_only_login_after_authorization(client, role):
+    actor_id = sign_in(client, role, 'approver')
+    created = client.post('/api/users', json=account()).json()
+    assert created['account_status'] == 'pending'
+    user_id = created['id']
+    with TestClient(app) as applicant:
+        credentials = {'username': 'elend', 'password': 'Testing123!'}
+        assert applicant.post('/api/login', json=credentials).status_code == 403
+        assert applicant.get('/api/applications').status_code == 401
+        assert applicant.post(f'/api/users/{user_id}/approve', json={'approve': True}).status_code == 401
+        assert client.post(f'/api/users/{user_id}/approve', json={'approve': True, 'user_type': 'administrator'}).status_code == 422
+        approved = client.post(f'/api/users/{user_id}/approve', json={'approve': True})
+        assert approved.status_code == 200
+        assert approved.json()['account_status'] == 'approved'
+        assert approved.json()['user_type'] == 'applicant'
+        assert approved.json()['approved_by'] == actor_id
+        assert applicant.post('/api/login', json=credentials).status_code == 200
+        assert applicant.get('/api/applications').status_code == 200
+        assert applicant.post(f'/api/users/{user_id}/approve', json={'approve': True}).status_code == 403
+        assert client.post(f'/api/users/{user_id}/approve', json={'approve': True}).status_code == 409
+
+
+def test_registration_cannot_set_approval_status(client):
+    assert client.post('/api/users', json=dict(account(), account_status='approved')).status_code == 422

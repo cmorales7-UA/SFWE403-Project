@@ -273,3 +273,24 @@ def test_reviewer_open_and_closed_assignments(browser):
     denied = client.get(f"/reviewer/applications?application={unauthorized}")
     assert denied.status_code == 403
     assert "Private Applicant" not in denied.text
+
+
+def test_it_authorization_page_only_lists_pending_accounts(browser):
+    from main import app
+    _, identity = browser
+    identity.update(user_type="it_support", id=90)
+    pending_id = add_user("pending", "applicant")
+    pending = next(u for u in database.users() if u["id"] == pending_id)
+    pending.pop("id")
+    pending["account_status"] = "pending"
+    database.save_user(pending, pending_id)
+    add_user("existing", "applicant")
+    client = TestClient(app)
+    page = client.get("/it-support/authorize-accounts")
+    assert page.status_code == 200
+    assert "pending@example.test" in page.text
+    assert "existing@example.test" not in page.text
+    assert f'data-approve-account="{pending_id}"' in page.text
+    assert 'href="/it-support/authorize-accounts"' in page.text
+    identity.update(user_type="applicant")
+    assert client.get("/it-support/authorize-accounts").status_code == 403
