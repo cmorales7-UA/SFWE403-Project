@@ -275,3 +275,41 @@ def test_program_required_on_current_and_custom_reports(admin_client):
     assert client.get("/administrator/reports.csv", params={
         "report_type": "graphical", "dimension": "ethnicity",
     }).status_code == 422
+
+
+def test_report_filters_render_native_selects_and_keep_selection(admin_client):
+    client, _, program_id = admin_client
+    create_application("Test Applicant", "Submitted", program_id, fields={
+        "citizenship": "Canadian", "ethnicity": "american_indian", "visa": "F-1",
+    })
+    response = client.get("/administrator/reports", params={
+        "report_type": "custom", "program_id": program_id, "campus": "Main",
+        "citizenship": "Canadian", "ethnicity": "american_indian", "generate": "1",
+    })
+    assert response.status_code == 200, response.text
+    for key in ("term", "campus", "status", "decision", "citizenship", "visa",
+                "military_affiliation", "ethnicity", "resident_tuition_eligibility"):
+        assert f'<select id="filter-{key}" name="{key}"' in response.text
+    assert "<datalist" not in response.text
+    assert 'value="main" selected>Main</option>' in response.text
+    assert 'value="Canadian" selected>Canadian</option>' in response.text
+    assert 'value="american_indian" selected>American Indian</option>' in response.text
+    assert 'type="search" id="filter-applicant_name"' in response.text
+    assert response.text.count('aria-current="page"') == 1
+    assert 'id="report-filter-options"' in response.text
+    assert "/static/js/pages/admin/reports.js" in response.text
+
+
+def test_report_options_only_include_advisors_authorized_programs(admin_client):
+    client, actor, program_id = admin_client
+    other = database.save_program({
+        "degree_name": "Outside Program", "terms_offered": ["Outside Term"],
+        "campus_offered": ["distance"],
+    })
+    create_application("Outside Applicant", "Submitted", other, fields={"citizenship": "Outside Citizenship"})
+    actor.update(user_type="advisor", assigned_program_ids=[program_id])
+    response = client.get("/advisor/reports", params={"report_type": "custom", "program_id": program_id})
+    assert response.status_code == 200
+    assert "Outside Term" not in response.text
+    assert "Outside Citizenship" not in response.text
+    assert "Outside Program" not in response.text

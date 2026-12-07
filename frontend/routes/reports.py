@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
-from backend.service import accounts, programs, reporting
+from backend.service import accounts, applications, programs, reporting
 
 router = APIRouter()
 templates = Jinja2Templates(directory="frontend/templates")
@@ -44,6 +44,78 @@ def _options(request):
     }
 
 
+REPORT_NAV = {
+    "current-applicants": "Current applicants",
+    "custom": "Custom report",
+    "recommended": "Recommended / matriculating",
+    "denied-deferred": "Denied / deferred",
+    "in-review": "In review",
+    "graphical": "Graphical analysis",
+    "applicant-status": "Status history",
+}
+TEXT_FILTERS = {"applicant_name", "sponsor_information", "ta_ra_experience",
+                "funding_information", "supplemental_responses"}
+SAVED_FILTERS = ("citizenship", "visa", "previous_ua_affiliation",
+                 "resident_tuition_eligibility", "english_test_date", "english_proficiency_score")
+ETHNICITIES = ("caucasian", "hispanic", "black", "european", "asian", "indian",
+               "american_indian", "arabic_middle_eastern", "other")
+
+
+def _choice_pairs(key, values):
+    unique = {}
+    for value in values:
+        value = str(value or "").strip()
+        if value:
+            unique.setdefault(value.casefold(), value)
+    return [
+        (value, value.replace("_", " ").title()
+         if key in {"campus", "ethnicity", "military_affiliation"} else value)
+        for value in sorted(unique.values(), key=str.casefold)
+    ]
+
+
+def _filter_choices(actor, available, report_type, program_id, filters):
+    records = applications.list_applications(actor)
+    authorized_ids = {program["id"] for program in available}
+    records = [row for row in records if row["program_id"] in authorized_ids]
+    decisions = {
+        "recommended": ("Recommend", "Intent to Matriculate"),
+        "denied-deferred": ("Deny", "Defer"),
+        "applicant-status": ("Recommend", "Deny", "Defer", "Intent to Matriculate", "Accepted", "Denied"),
+    }.get(report_type, ("Recommend", "Deny", "Defer", "Intent to Matriculate"))
+    statuses = {
+        "current-applicants": ("Submitted", "Needs Information", "In Review"),
+        "in-review": ("In Review",),
+        "graphical": ("In Process", "Submitted", "Needs Information", "In Review"),
+    }.get(report_type, ("In Process", "Submitted", "Needs Information", "In Review",
+                        "Accepted", "Denied", "Intent to Matriculate"))
+
+    def choices(scope):
+        ids = {program["id"] for program in scope}
+        rows = [row for row in records if row["program_id"] in ids]
+        values = {
+            "term": [term for program in scope for term in program.get("terms_offered") or []]
+                    + [row.get("term") for row in rows],
+            "campus": [campus for program in scope for campus in program.get("campus_offered") or []]
+                      + [row.get("campus") for row in rows],
+            "status": statuses,
+            "decision": decisions,
+            "military_affiliation": ("yes", "no"),
+            "ethnicity": ETHNICITIES,
+            **{key: [(row.get("fields") or {}).get(key) for row in rows] for key in SAVED_FILTERS},
+        }
+        return {key: _choice_pairs(key, items) for key, items in values.items()}
+
+    by_program = {"": choices(available)}
+    by_program.update({str(program["id"]): choices([program]) for program in available})
+    selected = {key: list(items) for key, items in
+                by_program.get(str(program_id), by_program[""]).items()}
+    for key, value in filters.items():
+        if key in selected and value and not any(v.casefold() == value.casefold() for v, _ in selected[key]):
+            selected[key].append((value, value))
+    return selected, by_program
+
+
 @router.get("/administrator/reports", response_class=HTMLResponse, name="administrator_reports")
 @router.get("/advisor/reports", response_class=HTMLResponse, name="advisor_reports")
 def reports_page(request: Request):
@@ -59,11 +131,9 @@ def reports_page(request: Request):
     if request.query_params.get("generate") == "1" and not column_error:
         result = reporting.report(actor, **options)
     available = result["programs"] if result else programs.list_programs(actor)
-    terms = sorted({term for program in available for term in program.get("terms_offered") or []})
-    decisions = {
-        "recommended": ("Recommend", "Intent to Matriculate"),
-        "denied-deferred": ("Deny", "Defer"),
-    }.get(options["report_type"], ("Recommend", "Deny", "Defer", "Intent to Matriculate", "Accepted", "Denied"))
+    choices, choices_by_program = _filter_choices(
+        actor, available, options["report_type"], options["program_id"], options["filters"]
+    )
     return templates.TemplateResponse(
         request=request,
         name="administrator/reports.html",
@@ -81,11 +151,12 @@ def reports_page(request: Request):
             },
             "default_columns": reporting.SUMMARY,
             "column_error": column_error,
-            "choices": {
-                "term": terms, "campus": ("Main", "Online", "Distance"),
-                "decision": decisions,
-                "status": ("In Process", "Submitted", "Needs Information", "In Review", "Accepted", "Denied", "Intent to Matriculate"),
-            },
+            "choices": choices,
+            "choices_by_program": choices_by_program,
+            "report_nav": REPORT_NAV,
+            "text_filters": TEXT_FILTERS,
+            "advanced_filters": [key for key in reporting.FILTER_FIELDS
+                                 if key not in {"degree_program", "term", "campus", "status", "decision"}],
             "result": result,
             "query": str(request.query_params),
             **options,
