@@ -225,11 +225,11 @@ async def advisor_review_committee(request: Request):
 
     assigned_program_ids = set(user.get("assigned_program_ids") or [])
 
-    available_programs = [
-        program
-        for program in programs.list_programs(user)
-        if program["id"] in assigned_program_ids
-    ]
+    available_programs = sorted(
+        (program for program in programs.list_programs(user)
+         if program["id"] in assigned_program_ids),
+        key=lambda program: program["degree_name"].casefold(),
+    )
 
     ready_applications = [
         application

@@ -281,3 +281,14 @@ def test_advisor_review_feedback_is_next_to_each_action(setup_permissions):
     assert request < html.index('id="information-request-feedback"') < html.index("</section>", request)
     reference = html.index('class="review-secondary-button reference-request-button"')
     assert reference < html.index('id="reference-request-feedback"') < html.index("</section>", reference)
+
+
+def test_committee_program_search_lists_only_assigned_programs(setup_permissions):
+    client, _, _, _ = setup_permissions
+    response = client.get("/advisor/review-committee")
+    assert response.status_code == 200
+    assert 'id="committee-program-search"' in response.text
+    assert 'type="radio" name="program_id"' in response.text
+    assert 'data-search="Software Engineering' in response.text
+    assert 'data-search="Computer Science' not in response.text
+    assert '<select id="committee-program"' not in response.text

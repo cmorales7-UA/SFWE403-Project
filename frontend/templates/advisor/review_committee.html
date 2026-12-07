@@ -35,17 +35,33 @@ Review Committee
 
         <form id="review-assignment-form" class="committee-form" novalidate>
 
-            <div class="committee-field">
-                <label for="committee-program">Degree Program</label>
-                <select id="committee-program" name="program_id" required>
-                    <option value="">Select a degree program</option>
+            <fieldset class="committee-fieldset committee-program-picker">
+                <legend>Degree Program</legend>
+                <p class="committee-field-note">Choose from your assigned degree programs.</p>
+                <div class="committee-field">
+                    <label for="committee-program-search">Search programs</label>
+                    <input type="search" id="committee-program-search"
+                        placeholder="Program name, college, or degree level"
+                        autocomplete="off" aria-controls="committee-program-list">
+                </div>
+                <p id="committee-program-count" class="committee-field-note" role="status" aria-live="polite">{{ programs|length }} available</p>
+                <div id="committee-program-list" class="committee-choice-list committee-program-list">
                     {% for program in programs %}
-                    <option value="{{ program.id }}">
-                        {{ program.degree_name }}
-                    </option>
+                    <label class="committee-choice committee-program-option"
+                        data-search="{{ program.degree_name }} {{ program.degree_college|default('', true) }} {{ program.degree_level|default('', true) }}">
+                        <input type="radio" name="program_id" value="{{ program.id }}">
+                        <span class="committee-choice-details">
+                            <strong>{{ program.degree_name }}</strong>
+                            {% if program.degree_college or program.degree_level %}
+                            <span>{{ [program.degree_college|default('', true), program.degree_level|default('', true)|title]|reject('equalto', '')|join(' · ') }}</span>
+                            {% endif %}
+                        </span>
+                    </label>
                     {% endfor %}
-                </select>
-            </div>
+                    <p id="committee-no-programs" class="committee-empty" {% if programs %}hidden{% endif %}>No assigned degree programs.</p>
+                </div>
+                <p id="committee-selected-program" class="committee-field-note">No program selected.</p>
+            </fieldset>
 
             <div class="committee-selection-grid">
 
