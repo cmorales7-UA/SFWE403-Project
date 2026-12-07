@@ -33,6 +33,25 @@ def connect():
 
     db.execute('CREATE TABLE IF NOT EXISTS recommendation_requests (id INTEGER PRIMARY KEY, application_id INTEGER NOT NULL, actor_id INTEGER NOT NULL, reference_number INTEGER NOT NULL, recipient_name TEXT NOT NULL, recipient_email TEXT NOT NULL, login_name TEXT NOT NULL UNIQUE, authorization_code_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)')
 
+    # SRS 9.2.8: Letters of recommendation (confidential; never shown to applicants)
+    db.execute('''
+        CREATE TABLE IF NOT EXISTS recommendation_letters (
+            id INTEGER PRIMARY KEY,
+            application_id INTEGER NOT NULL,
+            request_id INTEGER NOT NULL UNIQUE,
+            reference_number INTEGER NOT NULL,
+            reference_name TEXT NOT NULL,
+            method TEXT NOT NULL,
+            body TEXT,
+            filename TEXT,
+            content BLOB,
+            sha256 TEXT,
+            submitted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+
+    db.execute('CREATE INDEX IF NOT EXISTS recommendation_letters_application_idx ON recommendation_letters(application_id)')
+
     # SRS 9.4.4: Reviewer assignments
     db.execute('''
         CREATE TABLE IF NOT EXISTS review_assignments (
