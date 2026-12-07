@@ -53,8 +53,6 @@ REPORT_NAV = {
     "graphical": "Graphical analysis",
     "applicant-status": "Status history",
 }
-TEXT_FILTERS = {"applicant_name", "sponsor_information", "ta_ra_experience",
-                "funding_information", "supplemental_responses"}
 SAVED_FILTERS = ("citizenship", "visa", "previous_ua_affiliation",
                  "resident_tuition_eligibility", "english_test_date", "english_proficiency_score")
 ETHNICITIES = ("caucasian", "hispanic", "black", "european", "asian", "indian",
@@ -154,7 +152,6 @@ def reports_page(request: Request):
             "choices": choices,
             "choices_by_program": choices_by_program,
             "report_nav": REPORT_NAV,
-            "text_filters": TEXT_FILTERS,
             "advanced_filters": [key for key in reporting.FILTER_FIELDS
                                  if key not in {"degree_program", "term", "campus", "status", "decision"}],
             "result": result,

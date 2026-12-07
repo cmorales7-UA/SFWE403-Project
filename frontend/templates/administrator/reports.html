@@ -96,7 +96,7 @@
         </fieldset>
         {% endif %}
         <div class="report-actions">
-            <a class="report-clear-button" href="{{ page }}?report_type={{ report_type }}{% if program_id %}&amp;program_id={{ program_id }}{% endif %}">Clear filters</a>
+            <a class="report-clear-button" href="{{ page }}?report_type={{ report_type }}{% if program_id %}&amp;program_id={{ program_id }}{% endif %}">Reset report</a>
             <button class="report-generate-button">Generate {{ "chart" if report_type == "graphical" else "report" }}</button>
         </div>
     </form>
