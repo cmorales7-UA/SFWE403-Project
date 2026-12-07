@@ -267,3 +267,17 @@ def test_admin_review_notes_persist_without_changing_advisor_decision(setup_perm
     database.save_application(record, app_id)
     assert client.put(endpoint, json={"notes": "Late edit"}).status_code == 409
     assert database.get_application(app_id)["review"]["graduate_college_notes"] == "Documents verified."
+
+
+def test_advisor_review_feedback_is_next_to_each_action(setup_permissions):
+    client, _, _, app_id = setup_permissions
+    response = client.get(f"/advisor/application-review?application={app_id}")
+    assert response.status_code == 200
+    html = response.text
+    save = html.index("Save Preliminary Review")
+    feedback = html.index('id="preliminary-review-feedback"')
+    assert save < feedback < html.index("</form>", save)
+    request = html.index('id="request-information-button"')
+    assert request < html.index('id="information-request-feedback"') < html.index("</section>", request)
+    reference = html.index('class="review-secondary-button reference-request-button"')
+    assert reference < html.index('id="reference-request-feedback"') < html.index("</section>", reference)

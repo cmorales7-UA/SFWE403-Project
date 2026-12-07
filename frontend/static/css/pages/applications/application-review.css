@@ -993,3 +993,18 @@
 .review-application-closed:hover {
     background: #f6f8fa;
 }
+
+
+.review-form .review-inline-feedback,
+.review-action-section .review-inline-feedback {
+    padding: 0;
+    margin: 8px 0 0;
+}
+
+.review-form .review-inline-feedback {
+    margin-top: -12px;
+}
+
+.review-inline-feedback:empty {
+    display: none;
+}

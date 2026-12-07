@@ -231,6 +231,7 @@ Review Applications
                     Save Preliminary Review
                 </button>
             </div>
+            <p id="preliminary-review-feedback" class="review-feedback review-inline-feedback" role="status" aria-live="polite"></p>
 
         </form>
 
@@ -267,6 +268,7 @@ Review Applications
             >
                 Send Request
             </button>
+            <p id="information-request-feedback" class="review-feedback review-inline-feedback" role="status" aria-live="polite"></p>
 
         </section>
 
@@ -305,15 +307,10 @@ Review Applications
             </div>
 
             {% endfor %}
+            <p id="reference-request-feedback" class="review-feedback review-inline-feedback" role="status" aria-live="polite"></p>
 
         </section>
 
-        <p
-            id="preliminary-review-feedback"
-            class="review-feedback"
-            role="status"
-            aria-live="polite"
-        ></p>
 
 
         <!-- Applicant communication -->
