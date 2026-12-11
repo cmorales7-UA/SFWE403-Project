@@ -26,23 +26,28 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     const body = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(serverError(body, response.status));
-    return body;
+  }
+
+  async function submitAction(button, pendingMessage, fallbackMessage, submit) {
+    button.disabled = true;
+    inform(pendingMessage);
+    try {
+      await submit();
+      window.location.reload();
+    } catch (error) {
+      inform(error.message || fallbackMessage, true);
+      button.disabled = false;
+    }
   }
 
   function wireClick(selector, path, confirmation) {
     const button = document.querySelector(selector);
     if (!button) return;
-    button.addEventListener("click", async () => {
+    button.addEventListener("click", () => {
       if (confirmation && !window.confirm(confirmation)) return;
-      button.disabled = true;
-      inform("Saving changes...");
-      try {
-        await send(path);
-        window.location.reload();
-      } catch (error) {
-        inform(error.message || "Unable to process request", true);
-        button.disabled = false;
-      }
+      return submitAction(
+        button, "Saving changes...", "Unable to process request", () => send(path)
+      );
     });
   }
 
@@ -58,40 +63,34 @@ document.addEventListener("DOMContentLoaded", () => {
   );
 
   const recordForm = document.getElementById("create-student-record-form");
-  if (recordForm) recordForm.addEventListener("submit", async event => {
+  if (recordForm) recordForm.addEventListener("submit", event => {
     event.preventDefault();
     if (!recordForm.reportValidity()) return;
     const button = recordForm.querySelector("button[type='submit']");
-    button.disabled = true;
-    inform("Creating admitted student record...");
-    try {
-      await send("student-record", {
+    return submitAction(
+      button,
+      "Creating admitted student record...",
+      "Student record could not be created",
+      () => send("student-record", {
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({
           tuition_classification: new FormData(recordForm).get("tuition_classification")
         })
-      });
-      window.location.reload();
-    } catch (error) {
-      inform(error.message || "Student record could not be created", true);
-      button.disabled = false;
-    }
+      })
+    );
   });
 
   const transcriptForm = document.getElementById("official-transcript-form");
-  if (transcriptForm) transcriptForm.addEventListener("submit", async event => {
+  if (transcriptForm) transcriptForm.addEventListener("submit", event => {
     event.preventDefault();
     if (!transcriptForm.reportValidity()) return;
     const button = transcriptForm.querySelector("button[type='submit']");
     const data = new FormData(transcriptForm);
-    button.disabled = true;
-    inform("Storing verified transcript...");
-    try {
-      await send("official-transcript", {body: data});
-      window.location.reload();
-    } catch (error) {
-      inform(error.message || "Transcript could not be saved", true);
-      button.disabled = false;
-    }
+    return submitAction(
+      button,
+      "Storing verified transcript...",
+      "Transcript could not be saved",
+      () => send("official-transcript", {body: data})
+    );
   });
 });
